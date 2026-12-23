@@ -149,7 +149,7 @@ UPDATE=1 node --test tests/static.test.mjs   # the same, rewriting the expected 
 tests/install.sh                             # installer in a throwaway HOME
 ```
 
-CI runs them on Linux, macOS and Windows (the installer on Linux and macOS), plus `shellcheck`. To add a stack, add a profile, a rule file and a fixture with its expected output.
+CI runs them on Linux and Windows (the installer on Linux only), plus `shellcheck`. On macOS, run them by hand before a push. To add a stack, add a profile, a rule file and a fixture with its expected output.
 
 ## License
 

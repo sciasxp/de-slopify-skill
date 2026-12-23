@@ -149,7 +149,7 @@ UPDATE=1 node --test tests/static.test.mjs   # o mesmo, regravando a saída espe
 tests/install.sh                             # instalador em um HOME descartável
 ```
 
-O CI roda tudo em Linux, macOS e Windows (o instalador em Linux e macOS), mais o `shellcheck`. Para incluir uma stack, acrescente um perfil, um arquivo de regras e uma fixture com a saída esperada.
+O CI roda tudo em Linux e Windows (o instalador só em Linux), mais o `shellcheck`. No macOS, rode à mão antes do push. Para incluir uma stack, acrescente um perfil, um arquivo de regras e uma fixture com a saída esperada.
 
 ## Licença
 

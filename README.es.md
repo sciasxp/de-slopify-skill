@@ -149,7 +149,7 @@ UPDATE=1 node --test tests/static.test.mjs   # lo mismo, regrabando la salida es
 tests/install.sh                             # instalador en un HOME desechable
 ```
 
-El CI ejecuta todo en Linux, macOS y Windows (el instalador en Linux y macOS), además de `shellcheck`. Para añadir un stack, agrega un perfil, un archivo de reglas y una fixture con su salida esperada.
+El CI ejecuta todo en Linux y Windows (el instalador solo en Linux), además de `shellcheck`. En macOS, ejecútalo a mano antes del push. Para añadir un stack, agrega un perfil, un archivo de reglas y una fixture con su salida esperada.
 
 ## Licencia
 
