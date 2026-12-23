@@ -1,0 +1,36 @@
+apple/HomeView.swift:10  [palette]  Circle().fill(.purple)
+apple/HomeView.swift:11  [orb]  .blur(radius: 60)
+apple/HomeView.swift:12  [spacing]  3 literals: 8, 10, 15
+apple/HomeView.swift:13  [emoji]  Text("🚀 Welcome").font(.title)
+apple/HomeView.swift:13  [font]  2 literals: .system(size: 15), .title
+apple/HomeView.swift:18  [gradient]  .background(LinearGradient(colors: [.blue, .indigo], startPoint: .top, endPoint: .bottom))
+apple/HomeView.swift:18  [palette]  .background(LinearGradient(colors: [.blue, .indigo], startPoint: .top, endPoint: .bottom))
+apple/HomeView.swift:19  [neon]  .shadow(color: .blue.opacity(0.6), radius: 20)
+apple/HomeView.swift:19  [shadow]  .shadow(color: .blue.opacity(0.6), radius: 20)
+apple/HomeView.swift:20  [radius]  1 literal: 18
+apple/HomeView.swift:23  [blur]  .background(.ultraThinMaterial)
+apple/HomeView.swift:31  [card]  ItemCard(item: item)
+apple/HomeView.swift:35  [accent-bar]  Rectangle()
+apple/HomeView.swift:37  [palette]  Text("Notice").foregroundStyle(Color(hex: "#7c3aed"))
+apple/HomeView.swift:37  [palette]  1 literal: hex: "#7c3aed"
+apple/HomeView.swift:39  [loop]  .onAppear { withAnimation(.easeInOut.repeatForever()) { on = true } }
+apple/HomeView.swift:40  [chart]  Chart { BarMark(x: .value("a", 1), y: .value("b", 2)) }
+
+--- candidates by tell ---
+palette      4
+accent-bar   1
+blur         1
+card         1
+chart        1
+emoji        1
+font         1
+gradient     1
+loop         1
+neon         1
+orb          1
+radius       1
+shadow       1
+spacing      1
+Scanned: apple 1 file(s).
+Token definitions not scanned, read them for tells 7, 8, 13 and 14: apple/Theme
+Candidates only: classify each one. Tells 10, 11, 15 and 18 are never listed here.

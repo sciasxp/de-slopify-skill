@@ -1,0 +1,31 @@
+android/ui/Home.kt:7  [loop]  val pulse = rememberInfiniteTransition()
+android/ui/Home.kt:8  [orb]  Box(Modifier.size(200.dp).clip(CircleShape).blur(80.dp))
+android/ui/Home.kt:9  [spacing]  3 literals: 6, 10, 18
+android/ui/Home.kt:11  [card]  ElevatedCard(shape = RoundedCornerShape(24.dp)) {
+android/ui/Home.kt:11  [radius]  1 literal: 24
+android/ui/Home.kt:12  [emoji]  Text("✨ ${item.name}", fontSize = 15.sp, color = Color(0xFF6650A4))
+android/ui/Home.kt:12  [font]  1 literal: 15.sp
+android/ui/Home.kt:12  [palette]  Text("✨ ${item.name}", fontSize = 15.sp, color = Color(0xFF6650A4))
+android/ui/Home.kt:12  [palette]  4 literals: 0xFF6650A4, Color.Blue, Color.Gray, Color.Red
+android/ui/Home.kt:20  [neon]  modifier = Modifier.shadow(12.dp, spotColor = Color.Blue).padding(horizontal = 18.dp, vertical = 6.d
+android/ui/Home.kt:20  [shadow]  modifier = Modifier.shadow(12.dp, spotColor = Color.Blue).padding(horizontal = 18.dp, vertical = 6.d
+android/ui/Home.kt:22  [gradient]  Row(Modifier.background(Brush.horizontalGradient(listOf(Purple40, Pink40)))) {
+android/ui/Home.kt:22  [palette]  Row(Modifier.background(Brush.horizontalGradient(listOf(Purple40, Pink40)))) {
+android/ui/Home.kt:23  [accent-bar]  Box(Modifier.width(4.dp).fillMaxHeight().background(Color.Red))
+
+--- candidates by tell ---
+palette      3
+accent-bar   1
+card         1
+emoji        1
+font         1
+gradient     1
+loop         1
+neon         1
+orb          1
+radius       1
+shadow       1
+spacing      1
+Scanned: android 1 file(s).
+Token definitions not scanned, read them for tells 7, 8, 13 and 14: android/ui/theme
+Candidates only: classify each one. Tells 10, 11, 15 and 18 are never listed here.

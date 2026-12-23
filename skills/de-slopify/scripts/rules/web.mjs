@@ -1,0 +1,32 @@
+// HTML, CSS and component files. Same shape as apple.mjs.
+export default {
+  extensions: ['.css', '.scss', '.sass', '.less', '.html', '.htm', '.jsx', '.tsx', '.js', '.ts', '.mjs', '.vue', '.svelte', '.astro'],
+  comments: /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|(<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(?<=^|[\s;{}(,])\/\/[^\n]*)/gm,
+  token: /var\(--|\btheme[(.]|\$[a-z][\w-]*|^\s*--[\w-]+\s*:/i,
+  hex: /#([0-9a-f]{6}|[0-9a-f]{3})(?:[0-9a-f]{2}|[0-9a-f])?\b/gi,
+  card: /<(?:[A-Z]\w*)?Card\b(?![A-Z])|\bclass(?:Name)?\s*=\s*["'{`][^"'`>]*(?<![\w-])card(?![\w-])/,
+  loop: /\.map\(|\bv-for\s*=|\{#each\b/,
+  lines: [
+    { tell: 'emoji', match: /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}]/u, unless: /\bconsole\.\w+\(/ },
+    { tell: 'gradient', match: /\b(?:linear|radial|conic)-gradient\(|\bbg-(?:gradient|linear|radial|conic)-/ },
+    { tell: 'neon', match: /box-?shadow["']?\s*:\s*["']?0(?:px)?\s+0(?:px)?\s+[1-9]|(?<![\w-])shadow-(?!black|gray|slate|zinc|neutral|stone)[a-z]+-\d{3}\b|\bdrop-shadow-\[0_0_|text-shadow\s*:\s*0(?:px)?\s+0(?:px)?\s+[1-9]/i },
+    { tell: 'shadow', match: /box-shadow\s*:(?!\s*(?:none\b|var\(|inset\b))|\bboxShadow\s*:|(?<![\w-])shadow-(?:md|lg|xl|2xl|\[)/ },
+    { tell: 'orb', match: /(?<![\w-])blur-(?:2xl|3xl|\[)|(?<!backdrop-)filter\s*:\s*blur\(\s*[2-9]\d+px/ },
+    { tell: 'blur', match: /backdrop-filter\s*:|\bbackdropFilter\b|\bbackdrop-blur\b/ },
+    { tell: 'loop', match: /animation(?:-iteration-count)?\s*:[^;\n]*\binfinite\b|\brepeat\s*:\s*Infinity\b|\banimate-(?:ping|pulse|bounce)\b/ },
+    { tell: 'palette', match: /(?<![\w-])(?:bg|text|border|ring|fill|stroke|from|via|to)-(?:purple|violet|indigo|fuchsia)-\d{2,3}\b|:\s*(?:purple|indigo|violet|rebeccapurple|blueviolet)\b/ },
+    { tell: 'font', match: /font-family\s*:\s*["']?(?:Inter|Roboto|Poppins)\b|\b(?:Inter|Roboto|Poppins)\s*\(\s*\{|@fontsource(?:-variable)?\/(?:inter|roboto|poppins)|family=(?:Inter|Roboto|Poppins)\b/ },
+    { tell: 'chart', match: /#8884d8|#82ca9d|#ffc658|\bschemeCategory10\b|rgba?\(\s*(?:54,\s*162,\s*235|255,\s*99,\s*132)\b/i },
+    { tell: 'accent-bar', match: /border-(?:left|inline-start)\s*:\s*[2-6]px\s+solid|border-(?:left|inline-start)-width\s*:\s*[2-6]px|\bborderLeft\s*:\s*["'`][2-6]px\s+solid|(?<![\w-])border-[ls]-(?:2|4|\[[2-6]px\])/ },
+  ],
+  literals: [
+    { tell: 'palette', match: /(?:[\w-]+["']?\s*[:=]\s*[^;{}]*?|-\[)(#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(\s*[\d.][^)]*\))/gi },
+    { tell: 'font', match: /font-size\s*:\s*([\d.]+(?:px|rem|em))|\bfontSize\s*:\s*["']?([\d.]+(?:px|rem|em)?)|(?<![\w-])text-\[([\d.]+(?:px|rem|em))\]/g },
+    { tell: 'radius', match: /border-?radius(?:-[a-z-]+)?\s*:\s*["']?([^;{}"',]+)/gi, inner: /(?<![\w.])((?:[1-9][\d.]*|0?\.\d+)(?:px|rem|em))\b/g },
+    { tell: 'radius', match: /(?<![\w-])rounded(?:-[a-z]+)?-\[([^\]\s]+)\]/g },
+    { tell: 'spacing', match: /(?<![\w-])(?:padding|margin|gap|row-gap|column-gap)(?:-[a-z-]+)?\s*:\s*([^;{}"']+)/g, inner: /(?<![\w.])((?:[1-9][\d.]*|0?\.\d+)(?:px|rem|em))\b/g },
+    { tell: 'spacing', match: /\b(?:padding|margin|gap|rowGap|columnGap)\w*\s*:\s*(?:["']([1-9][\d.]*(?:px|rem|em)?)["']|([1-9][\d.]*)\s*[,}])/g },
+    { tell: 'spacing', match: /(?<![\w-])-?(?:p[xytblrse]?|m[xytblrse]?|gap(?:-[xy])?|space-[xy])-\[([^\]\s]+)\]/g },
+  ],
+  blocks: [],
+};

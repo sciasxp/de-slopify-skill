@@ -1,0 +1,48 @@
+web/src/Home.tsx:5  [gradient]  <main className="bg-gradient-to-r from-purple-500 to-blue-500">
+web/src/Home.tsx:5  [palette]  <main className="bg-gradient-to-r from-purple-500 to-blue-500">
+web/src/Home.tsx:6  [loop]  <div className="absolute rounded-full blur-3xl animate-pulse" />
+web/src/Home.tsx:6  [orb]  <div className="absolute rounded-full blur-3xl animate-pulse" />
+web/src/Home.tsx:7  [emoji]  <h1 style={{ fontSize: 42 }}>🚀 Don't wait</h1>
+web/src/Home.tsx:7  [font]  1 literal: 42
+web/src/Home.tsx:8  [neon]  <button className="shadow-lg shadow-purple-500/50 rounded-[18px] p-[15px]">Go</button>
+web/src/Home.tsx:8  [radius]  1 literal: 18px
+web/src/Home.tsx:8  [shadow]  <button className="shadow-lg shadow-purple-500/50 rounded-[18px] p-[15px]">Go</button>
+web/src/Home.tsx:8  [spacing]  2 literals: 7px, 15px
+web/src/Home.tsx:10  [accent-bar]  <Card key={item.id} className="border-l-4 backdrop-blur">{item.name}</Card>
+web/src/Home.tsx:10  [blur]  <Card key={item.id} className="border-l-4 backdrop-blur">{item.name}</Card>
+web/src/Home.tsx:10  [card]  <Card key={item.id} className="border-l-4 backdrop-blur">{item.name}</Card>
+web/src/Home.tsx:12  [chart]  <Line stroke="#8884d8" />
+web/src/Home.tsx:12  [palette]  <Line stroke="#8884d8" />
+web/src/Home.tsx:12  [palette]  1 literal: #8884d8
+web/src/site.css:3  [palette]  --accent: #7c3aed;
+web/src/site.css:7  [font]  body { font-family: Inter, sans-serif; color: var(--ink); padding: var(--gap); }
+web/src/site.css:8  [gradient]  .hero { background: linear-gradient(90deg, #111827, #1f2937); box-shadow: 0 0 40px #22d3ee; }
+web/src/site.css:8  [neon]  .hero { background: linear-gradient(90deg, #111827, #1f2937); box-shadow: 0 0 40px #22d3ee; }
+web/src/site.css:8  [palette]  4 literals: #111827, #22c55e, #22d3ee, rgba(0,0,0,.4)
+web/src/site.css:8  [shadow]  .hero { background: linear-gradient(90deg, #111827, #1f2937); box-shadow: 0 0 40px #22d3ee; }
+web/src/site.css:9  [accent-bar]  .note { border-left: 4px solid #22c55e; padding: 10px 15px; margin: 0 0 8px; border-radius: 12px; fo
+web/src/site.css:9  [font]  1 literal: 13px
+web/src/site.css:9  [radius]  1 literal: 12px
+web/src/site.css:9  [spacing]  3 literals: 8px, 10px, 15px
+web/src/site.css:10  [loop]  .float { animation: bob 3s ease-in-out infinite; }
+web/src/site.css:11  [blur]  .glass { backdrop-filter: blur(12px); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+web/src/site.css:11  [shadow]  .glass { backdrop-filter: blur(12px); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+
+--- candidates by tell ---
+palette      5
+font         3
+shadow       3
+accent-bar   2
+blur         2
+gradient     2
+loop         2
+neon         2
+radius       2
+spacing      2
+card         1
+chart        1
+emoji        1
+orb          1
+Scanned: web 2 file(s).
+Token definitions not scanned, read them for tells 7, 8, 13 and 14: web/src/theme.ts, web/src/tokens
+Candidates only: classify each one. Tells 10, 11, 15 and 18 are never listed here.
