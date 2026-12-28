@@ -4,57 +4,58 @@
 
 **English** · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md)
 
-An agent skill that audits an existing screen for the named tells of AI-generated design, such as gradient buttons, emoji icons and everything in cards, and fixes them one at a time.
+An agent skill that finds the named tells of AI-generated design on an existing screen and fixes them one at a time.
 
-## Quick start
+![The same book library before and after: six labelled tells removed, same books and actions kept](assets/before-after.svg)
+
+Illustration. Same content and actions, minus the tells. [See all 18](skills/de-slopify/references/tells.md).
+
+## Start
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/sciasxp/de-slopify-skill/main/install.sh | sh
 ```
 
-Restart your agent and ask for the skill by name. In Claude Code:
+Restart your agent, then in Claude Code (or ask any other agent for the skill by name):
 
 ```text
 /de-slopify Views/LibraryView.swift
 /de-slopify only audit the pricing page
 ```
 
-It audits first and asks how far to go before editing, unless you already asked for the fixes. Ask in any language.
+## How it works
 
-## What makes it different
+```mermaid
+flowchart LR
+  A[See the screen] --> B[Scan] --> C[Audit 18 tells] --> D{{You choose how far}} --> E[Fix one by one] --> F[Verify]
+```
 
-- **It names the tell.** There are 18, each with why it reads as slop, when it is fine, and the fix. "Make it look less AI" is not an instruction.
-- **A hit is not a finding.** The scanner nominates; the agent judges against the exemptions and your project's own design rules, which win.
-- **It removes before it adds.** Values go through your tokens, and behavior, information and accessibility stay.
-- **It does not invent a look.** When the screen needs a direction, it asks you for one.
+The scanner only suggests; the agent judges, and your project's design rules win. If you already asked for the fixes, it does not stop to ask. It never invents a look: when a direction is needed, it asks you.
 
 ## Where it runs
 
-The skill does not depend on any other skill or on a given agent. The profile comes from the code:
+| UI | Scanner |
+|---|---|
+| SwiftUI | yes |
+| Jetpack Compose | yes |
+| HTML, CSS, Tailwind, React, Vue, Svelte, Astro | yes |
+| Anything else, a snippet or a screenshot | no: the agent reads the code |
 
-| Profile | Covers | Scanner |
-|---|---|---|
-| `apple` | SwiftUI | yes |
-| `android` | Jetpack Compose | yes |
-| `web` | HTML, CSS, Tailwind, React, Vue, Svelte, Astro | yes |
-| `generic` | Flutter, React Native, anything else, or just a snippet or a screenshot | no: the agent reads the code |
-
-The scanner needs Node 18+ on macOS, Linux or Windows, with no packages. Without Node, or without a way to run the app, the skill goes on by reading and says what it did not check.
-
-## Install
-
-The quick start installs into every supported agent it finds. `./install.sh --list` shows what it sees.
+The scanner needs Node 18+. Without it, the skill still works by reading the code, and says what it did not check.
 
 <details>
-<summary>Other ways to install</summary>
+<summary>Install options</summary>
 
-Into chosen agents only:
+The command above installs into every agent it finds: Claude Code, Codex, pi, OpenCode, Gemini CLI, Hermes. Run it again to update, then restart the agent. In Gemini CLI, turn on the experimental Agent Skills setting.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/sciasxp/de-slopify-skill/main/install.sh | sh -s -- --agent claude,codex
+curl -fsSL https://raw.githubusercontent.com/sciasxp/de-slopify-skill/main/install.sh | sh -s -- --agent claude,codex   # chosen agents only
+curl -fsSL https://raw.githubusercontent.com/sciasxp/de-slopify-skill/main/install.sh | sh -s -- --dir PATH             # any skills folder
+curl -fsSL https://raw.githubusercontent.com/sciasxp/de-slopify-skill/main/install.sh | sh -s -- --uninstall            # remove
+curl -fsSL https://raw.githubusercontent.com/sciasxp/de-slopify-skill/main/install.sh | sh -s -- --help                 # all options and folders
 ```
 
-From a clone; `--link` symlinks the skill, so `git pull` updates every agent:
+From a clone, `git pull` updates every agent; add `--auto-update` to pull daily:
 
 ```sh
 git clone https://github.com/sciasxp/de-slopify-skill.git
@@ -68,88 +69,22 @@ With [skillshare](https://github.com/runkids/skillshare):
 skillshare install sciasxp/de-slopify-skill
 ```
 
-</details>
-
-<details>
-<summary>Supported agents</summary>
-
-| Agent | `--agent` | Skills folder |
-|---|---|---|
-| Claude Code | `claude` | `$CLAUDE_CONFIG_DIR/skills`, else `~/.claude/skills` |
-| Codex CLI | `codex` | `~/.agents/skills` |
-| pi | `pi` | `~/.pi/agent/skills` |
-| OpenCode | `opencode` | `$XDG_CONFIG_HOME/opencode/skills`, else `~/.config/opencode/skills` |
-| Gemini CLI | `gemini` | `~/.gemini/skills` (turn on its experimental Agent Skills setting) |
-| Hermes | `hermes` | `~/.hermes/skills` |
-| shared | `agents` | `~/.agents/skills`, the Codex folder, for other agents that read it (never picked automatically) |
-| anything else | `--dir PATH` | `PATH/de-slopify` |
-
-An agent counts as found when its config folder exists (`$CODEX_HOME`, else `~/.codex`, for Codex) or its command is on `PATH`. Hermes counts by its folder only.
+The installer needs a POSIX `sh`, `curl` and `tar`; on Windows, use WSL or Git Bash. Or copy `skills/de-slopify` into your agent's skills folder. A folder it did not create is left alone unless you pass `--force`.
 
 </details>
 
 <details>
-<summary>Options and uninstall</summary>
-
-| Option | Effect |
-|---|---|
-| `-a, --agent LIST` | Comma-separated agents (see the table above). |
-| `--all` | Every agent except `agents`. |
-| `-d, --dir PATH` | Also install into `PATH/de-slopify`. Repeatable. |
-| `--link` | Symlink to the checkout instead of copying. |
-| `--auto-update` | With `--link`: pull the checkout daily. Removed by `--uninstall`. |
-| `-f, --force` | Replace an `de-slopify` folder this installer did not create. |
-| `--uninstall` | Remove the skill from the selected agents. |
-| `-n, --dry-run` | Show what would happen. |
-| `--ref REF` | Branch or tag to download (one-line form). |
+<summary>Development</summary>
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/sciasxp/de-slopify-skill/main/install.sh | sh -s -- --uninstall
+node --test tests/static.test.mjs            # scanner and structure
+UPDATE=1 node --test tests/static.test.mjs   # rewrite the expected output
+tests/install.sh                             # installer, in a throwaway HOME
 ```
 
-The installer only replaces what it created. It recognises a copy by a marker file and a link by the target it recorded beside it. Anything else, such as a link from a skill manager, is left alone unless you pass `--force`. Selecting `codex` also removes a copy that older versions left in `~/.codex/skills`.
-
-It needs a POSIX `sh`. The one-line form also needs `curl` and `tar`. On Windows, run it from WSL or Git Bash.
-
-To install without a shell, copy `skills/de-slopify` into your agent's skills folder.
+CI covers Linux and Windows (the installer on Linux only). On macOS, run them by hand before a push. A new stack needs a profile, a rule file and a fixture with its expected output.
 
 </details>
-
-## Update
-
-| Installed with | To update |
-|---|---|
-| the one-liner (a copy) | run the one-liner again |
-| `--link` (a clone) | `git pull` in the clone |
-| `--link --auto-update` | nothing: the clone pulls daily at 09:00 (launchd on macOS, cron elsewhere) |
-
-```sh
-./install.sh --link --auto-update   # from the clone; --list shows it, --uninstall turns it off
-```
-
-Restart the agent afterwards: skills load at startup.
-
-## Inside the skill
-
-```
-skills/de-slopify/
-  SKILL.md              the steps: see, scan, audit, pick the level, fix, verify
-  references/tells.md   the 18 tells
-  profiles/             apple, android, web, generic: tokens, reading of the tells, capture, validation
-  scripts/              the scanner, with one rule file per profile
-```
-
-The skill's instructions are in English because the agent reads them.
-
-## Development
-
-```sh
-node --test tests/static.test.mjs            # scanner on fixtures, structure, independence
-UPDATE=1 node --test tests/static.test.mjs   # the same, rewriting the expected output
-tests/install.sh                             # installer in a throwaway HOME
-```
-
-CI runs them on Linux and Windows (the installer on Linux only), plus `shellcheck`. On macOS, run them by hand before a push. To add a stack, add a profile, a rule file and a fixture with its expected output.
 
 ## License
 

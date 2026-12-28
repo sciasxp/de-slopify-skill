@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">The same screen before and after de-slopify</title>
+<desc id="d">Left: a book library with neon, a gradient title, floating orbs, emoji icons, a card with a side bar around every row and glowing gradient buttons, each tell labelled. Right: the same books, progress and actions as a plain list with covers and one solid button.</desc>
+<defs>
+<linearGradient id="g"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
+<filter id="glow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+<clipPath id="l"><rect x="150" y="10" width="300" height="580" rx="36"/></clipPath>
+</defs>
+<g clip-path="url(#l)"><rect x="150" y="10" width="300" height="580" fill="#0b0b1a"/>
+<circle cx="425" cy="85" r="75" fill="#a855f7" opacity=".75" filter="url(#blur)"/><circle cx="165" cy="440" r="80" fill="#0ea5e9" opacity=".5" filter="url(#blur)"/></g>
+<rect x="150.5" y="10.5" width="299" height="579" rx="36" fill="none" stroke="#8b949e" stroke-opacity=".5"/>
+<text x="300" y="80" text-anchor="middle" font-size="25" font-weight="700" fill="url(#g)">📚 Library ✨</text>
+<text x="300" y="106" text-anchor="middle" font-size="12" fill="#a5b4fc">Your magical reading journey awaits!</text>
+<rect x="172" y="130" width="256" height="88" rx="22" fill="#17172e" stroke="#7c3aed"/>
+<rect x="172" y="150" width="4" height="48" fill="#22d3ee"/>
+<rect x="188" y="150" width="48" height="48" rx="16" fill="#2a2350"/><text x="212" y="182" text-anchor="middle" font-size="23">🚀</text>
+<text x="250" y="167" font-size="15" font-weight="600" fill="#e0e7ff">Dune</text>
+<rect x="250" y="182" width="118" height="8" rx="4" fill="#2a2350"/><rect x="250" y="182" width="73" height="8" rx="4" fill="url(#g)"/>
+<text x="412" y="190" text-anchor="end" font-size="12" fill="#a5b4fc">62%</text>
+<rect x="172" y="234" width="256" height="88" rx="22" fill="#17172e" stroke="#7c3aed"/>
+<rect x="172" y="254" width="4" height="48" fill="#22d3ee"/>
+<rect x="188" y="254" width="48" height="48" rx="16" fill="#2a2350"/><text x="212" y="286" text-anchor="middle" font-size="23">💖</text>
+<text x="250" y="271" font-size="15" font-weight="600" fill="#e0e7ff">Emma</text>
+<rect x="250" y="286" width="118" height="8" rx="4" fill="#2a2350"/><rect x="250" y="286" width="37" height="8" rx="4" fill="url(#g)"/>
+<text x="412" y="294" text-anchor="end" font-size="12" fill="#a5b4fc">31%</text>
+<rect x="172" y="338" width="256" height="88" rx="22" fill="#17172e" stroke="#7c3aed"/>
+<rect x="172" y="358" width="4" height="48" fill="#22d3ee"/>
+<rect x="188" y="358" width="48" height="48" rx="16" fill="#2a2350"/><text x="212" y="390" text-anchor="middle" font-size="23">🔥</text>
+<text x="250" y="375" font-size="15" font-weight="600" fill="#e0e7ff">Ulysses</text>
+<rect x="250" y="390" width="118" height="8" rx="4" fill="#2a2350"/><rect x="250" y="390" width="9" height="8" rx="4" fill="url(#g)"/>
+<text x="412" y="398" text-anchor="end" font-size="12" fill="#a5b4fc">8%</text>
+<rect x="172" y="456" width="256" height="48" rx="24" fill="url(#g)" opacity=".6" filter="url(#glow)"/><rect x="172" y="456" width="256" height="48" rx="24" fill="url(#g)"/>
+<text x="300" y="486" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">🚀 Continue reading</text>
+<rect x="172" y="518" width="256" height="48" rx="24" fill="url(#g)" opacity=".6" filter="url(#glow)"/><rect x="172" y="518" width="256" height="48" rx="24" fill="url(#g)"/>
+<text x="300" y="548" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">✨ Add book</text>
+<path d="M62 73H212" stroke="#e5484d" stroke-width="1.5"/><circle cx="212" cy="73" r="3.5" fill="#e5484d"/>
+<rect x="4" y="61" width="58" height="24" rx="4" fill="#e5484d"/><text x="33" y="77" text-anchor="middle" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#fff">emoji</text>
+<path d="M55 142H180" stroke="#e5484d" stroke-width="1.5"/><circle cx="180" cy="142" r="3.5" fill="#e5484d"/>
+<rect x="4" y="130" width="51" height="24" rx="4" fill="#e5484d"/><text x="30" y="146" text-anchor="middle" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#fff">card</text>
+<path d="M99 278H173" stroke="#e5484d" stroke-width="1.5"/><circle cx="173" cy="278" r="3.5" fill="#e5484d"/>
+<rect x="4" y="266" width="95" height="24" rx="4" fill="#e5484d"/><text x="52" y="282" text-anchor="middle" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#fff">accent-bar</text>
+<path d="M48 436H162" stroke="#e5484d" stroke-width="1.5"/><circle cx="162" cy="436" r="3.5" fill="#e5484d"/>
+<rect x="4" y="424" width="44" height="24" rx="4" fill="#e5484d"/><text x="26" y="440" text-anchor="middle" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#fff">orb</text>
+<path d="M84 480H190" stroke="#e5484d" stroke-width="1.5"/><circle cx="190" cy="480" r="3.5" fill="#e5484d"/>
+<rect x="4" y="468" width="80" height="24" rx="4" fill="#e5484d"/><text x="44" y="484" text-anchor="middle" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#fff">gradient</text>
+<path d="M55 542H169" stroke="#e5484d" stroke-width="1.5"/><circle cx="169" cy="542" r="3.5" fill="#e5484d"/>
+<rect x="4" y="530" width="51" height="24" rx="4" fill="#e5484d"/><text x="30" y="546" text-anchor="middle" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#fff">neon</text>
+<path d="M488 300h60m-14-14 14 14-14 14" fill="none" stroke="#8b949e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="590.5" y="10.5" width="299" height="579" rx="36" fill="#fff" stroke="#8b949e" stroke-opacity=".5"/>
+<text x="614" y="84" font-size="30" font-weight="700" fill="#1c1c1e">Library</text>
+<rect x="614" y="116" width="54" height="80" rx="3" fill="#c2571a"/><text x="641" y="140" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#fff">Dune</text><path d="M624 150h34" stroke="#fff" stroke-opacity=".6"/>
+<text x="686" y="152" font-size="17" font-weight="600" fill="#1c1c1e">Dune</text>
+<rect x="686" y="169" width="130" height="4" rx="2" fill="#e5e5ea"/><rect x="686" y="169" width="81" height="4" rx="2" fill="#1c1c1e"/>
+<text x="866" y="175" text-anchor="end" font-size="13" fill="#636366">62%</text>
+<path d="M686 208h180" stroke="#e5e5ea"/>
+<rect x="614" y="220" width="54" height="80" rx="3" fill="#3f6f5f"/><text x="641" y="244" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#fff">Emma</text><path d="M624 254h34" stroke="#fff" stroke-opacity=".6"/>
+<text x="686" y="256" font-size="17" font-weight="600" fill="#1c1c1e">Emma</text>
+<rect x="686" y="273" width="130" height="4" rx="2" fill="#e5e5ea"/><rect x="686" y="273" width="40" height="4" rx="2" fill="#1c1c1e"/>
+<text x="866" y="279" text-anchor="end" font-size="13" fill="#636366">31%</text>
+<path d="M686 312h180" stroke="#e5e5ea"/>
+<rect x="614" y="324" width="54" height="80" rx="3" fill="#2f4b7c"/><text x="641" y="348" text-anchor="middle" font-family="Georgia, serif" font-size="11" fill="#fff">Ulysses</text><path d="M624 358h34" stroke="#fff" stroke-opacity=".6"/>
+<text x="686" y="360" font-size="17" font-weight="600" fill="#1c1c1e">Ulysses</text>
+<rect x="686" y="377" width="130" height="4" rx="2" fill="#e5e5ea"/><rect x="686" y="377" width="10" height="4" rx="2" fill="#1c1c1e"/>
+<text x="866" y="383" text-anchor="end" font-size="13" fill="#636366">8%</text>
+<rect x="614" y="456" width="252" height="48" rx="10" fill="#1c1c1e"/><text x="740" y="486" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Continue reading</text>
+<text x="740" y="547" text-anchor="middle" font-size="16" fill="#1c1c1e">Add book</text>
+</svg>
