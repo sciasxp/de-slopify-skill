@@ -178,6 +178,13 @@ test('the token notice cites only what was not scanned, in any order of the path
   assert.deepEqual(tokens(scan('web', 'web/src/tokens', '--exclude', 'colors').out), ['web/src/theme.ts']);
 });
 
+const caseBlind = existsSync(join(HERE, 'FIXTURES'));
+test('a given path typed in another letter case is still the same path', { skip: !caseBlind && 'the file system tells letter cases apart' }, () => {
+  for (const paths of [['web', 'web/src/Tokens'], ['web', 'web/src/Tokens/colors.css']]) {
+    assert.deepEqual(tokens(scan(...paths).out), ['web/src/theme.ts'], paths.join(' '));
+  }
+});
+
 test('an unreadable token definition given as a path is unread, not a token notice', { skip: unlockable }, (t) => {
   const p = project(t, 'app.css', 'theme.ts');
   p.lock('theme.ts');
