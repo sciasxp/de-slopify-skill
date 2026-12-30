@@ -3,8 +3,8 @@
 // Output: file:line  [tell]  snippet, then a count per tell. Literal values come as one line per file and tell.
 //         The summary names the paths that could not be read and the token definitions that were not scanned.
 // Exit:   0 scanned, with or without candidates; 2 wrong usage, nothing to scan or nothing that could be read.
-import { lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
-import { basename, extname, join, relative, resolve, sep } from 'node:path';
+import { lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs';
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
 import android from './rules/android.mjs';
 import apple from './rules/apple.mjs';
 import web from './rules/web.mjs';
@@ -44,6 +44,29 @@ const given = new Set();
 const tokenPaths = new Set();
 // The listing brings each entry's type, which still answers when the entry itself cannot be examined.
 const list = (folder) => readdirSync(folder, { withFileTypes: true });
+// A blocked path cannot be resolved whole. Its links are still followed as far as permissions allow, so that it
+// takes the form a walk gives it. `followed` stops a cycle of links.
+function physical(path, followed = new Set()) {
+  try { return realpathSync(path); } catch {}
+  if (path === dirname(path)) return path;
+  const next = join(physical(dirname(path), followed), basename(path));
+  if (followed.has(next)) return next;
+  try {
+    const target = resolve(dirname(next), readlinkSync(next));
+    followed.add(next);
+    return physical(target, followed);
+  } catch { return next; }
+}
+// The parent's listing may still give the type of a blocked path: a file without a profile would not be read anyway.
+// Letter case is ignored, as some file systems do.
+function neverRead(path) {
+  if (profileOf(path)) return false;
+  const name = basename(path).toLowerCase();
+  try {
+    const same = list(dirname(path)).filter((e) => e.name.toLowerCase() === name);
+    return same.length > 0 && same.every((e) => e.isFile());
+  } catch { return false; }
+}
 function walk(path, explicit, entry, into = found, failed = unread) {
   let stat;
   try {
@@ -52,7 +75,8 @@ function walk(path, explicit, entry, into = found, failed = unread) {
   } catch (error) {
     if (explicit) {
       if (error.code === 'ENOENT' || error.code === 'ENOTDIR') usage(`no such path: ${path}`);
-      path = resolve(path);
+      path = physical(resolve(path));
+      if (neverRead(path)) return;
     }
     stat = entry;
   }
