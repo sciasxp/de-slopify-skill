@@ -185,6 +185,30 @@ test('a given path typed in another letter case is still the same path', { skip:
   }
 });
 
+test('a blocked path typed through a link takes the form of the walk, so it is listed once', { skip: unlockable }, (t) => {
+  const p = project(t, 'ok.css', 'web/app.css', 'web/sub/z.css', 'tokens/colors.css', 'tokens/dark.css');
+  for (const [name, target] of [['back', '.'], ['alias', 'web/sub'], ['link.css', 'web/app.css'], ['loop.css', 'loop.css']]) {
+    symlinkSync(target, join(p.dir, name));
+  }
+  p.lock('web', 0o444);
+  p.lock('tokens', 0o444);
+  const { code, stdout, stderr } = p.run('.', 'back/web/app.css', 'alias', 'link.css', 'back/tokens/colors.css', 'loop.css');
+  assert.equal(code, 0, stderr);
+  assert.deepEqual(unread(stdout), ['loop.css', 'tokens/colors.css', 'web/app.css', 'web/sub']);
+  assert.deepEqual(tokens(stdout), ['tokens/dark.css']);
+});
+
+test('a given path blocked by its parent folder is left out only when it is a file without a profile', { skip: unlockable }, (t) => {
+  const p = project(t, 'ok.css', 'web/README.md', 'web/app.css', 'web/dir.md/z.css', 'shut/notes.md');
+  symlinkSync('../ok.css', join(p.dir, 'web', 'link.md'));
+  p.lock('web', 0o444);
+  p.lock('shut');
+  const otherCase = caseBlind ? ['web/readme.MD'] : [];
+  const { code, stdout, stderr } = p.run('ok.css', 'web/README.md', ...otherCase, 'web/app.css', 'web/dir.md', 'web/link.md', 'shut/notes.md');
+  assert.equal(code, 0, stderr);
+  assert.deepEqual(unread(stdout), ['shut/notes.md', 'web/app.css', 'web/dir.md', 'web/link.md']);
+});
+
 test('an unreadable token definition given as a path is unread, not a token notice', { skip: unlockable }, (t) => {
   const p = project(t, 'app.css', 'theme.ts');
   p.lock('theme.ts');
