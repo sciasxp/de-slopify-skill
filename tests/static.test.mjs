@@ -2,7 +2,8 @@
 // UPDATE=1 node --test tests/static.test.mjs rewrites the expected output: read the diff before keeping it.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -58,6 +59,183 @@ test('wrong usage and nothing to scan exit 2', () => {
   const none = scan('../expected');
   assert.equal(none.code, 2);
   assert.match(none.out, /generic profile/);
+});
+
+// Unreadable paths cannot be stored in Git: each project is built in a temporary folder and unlocked before removal.
+// The text of an --exclude must not be part of the absolute path of that folder.
+const CSS = '.a { color: #7c3aed; }\n';
+const unlockable = process.platform === 'win32' ? 'Windows does not block reading by permission bits'
+  : process.getuid() === 0 ? 'root reads what permission bits forbid' : false;
+function project(t, ...names) {
+  const dir = mkdtempSync(join(tmpdir(), 'scan-'));
+  const locked = [];
+  t.after(() => {
+    for (const path of locked.reverse()) chmodSync(path, 0o755);
+    rmSync(dir, { recursive: true, force: true });
+  });
+  for (const name of names) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), CSS);
+  }
+  return {
+    dir,
+    lock(name, mode = 0) { chmodSync(join(dir, name), mode); locked.push(join(dir, name)); },
+    run(...args) {
+      const r = spawnSync(process.execPath, [join(SKILL, 'scripts', 'scan.mjs'), ...args], { cwd: dir, encoding: 'utf8' });
+      return { code: r.status, stdout: r.stdout, stderr: r.stderr };
+    },
+  };
+}
+const list = (out, label) => out.match(new RegExp(`^${label}.*?: (.*)$`, 'm'))?.[1].split(', ').sort();
+const unread = (out) => list(out, 'Could not be read, so not checked');
+const tokens = (out) => list(out, 'Token definitions not scanned');
+const candidates = (out) => [...new Set([...out.matchAll(/^(.*?):\d+ {2}\[palette\]/gm)].map((m) => m[1]))].sort();
+
+test('an unreadable folder or file does not stop the scan and is listed', { skip: unlockable }, (t) => {
+  const p = project(t, 'a/x.css', 'b.css', 'c.css', 'locked/y.css');
+  p.lock('b.css');
+  p.lock('locked');
+  const { code, stdout, stderr } = p.run('.');
+  assert.equal(code, 0, stderr);
+  assert.equal(stderr, '');
+  assert.deepEqual(candidates(stdout), ['a/x.css', 'c.css']);
+  assert.match(stdout, /^Scanned: web 2 file\(s\)\.\nCould not be read, so not checked: .*\nCandidates only:/m);
+  assert.deepEqual(unread(stdout), ['b.css', 'locked']);
+});
+
+test('a folder that lists but cannot be entered: what the scan would read is listed', { skip: unlockable }, (t) => {
+  const p = project(t, 'ok.css', 'web/README.md', 'web/lib.min.css', 'web/node_modules/x.css', 'web/theme.ts', 'web/app.css', 'web/sub/z.css');
+  symlinkSync(join(p.dir, 'ok.css'), join(p.dir, 'web', 'link.css'));
+  p.lock('web', 0o444);
+  const { code, stdout, stderr } = p.run('.');
+  assert.equal(code, 0, stderr);
+  assert.match(stdout, /^Scanned: web 1 file/m);
+  assert.deepEqual(unread(stdout), ['web/app.css', 'web/sub']);
+  assert.deepEqual(tokens(stdout), ['web/theme.ts']);
+});
+
+test('a folder that cannot be entered and holds only what is skipped changes nothing', { skip: unlockable }, (t) => {
+  const p = project(t, 'web/README.md', 'web/lib.min.css', 'web/node_modules/x.css');
+  p.lock('web', 0o444);
+  const none = p.run('.');
+  assert.equal(none.code, 2);
+  assert.match(none.stderr, /^no SwiftUI, Compose or web source found/);
+  writeFileSync(join(p.dir, 'ok.css'), CSS);
+  const some = p.run('.');
+  assert.equal(some.code, 0, some.stderr);
+  assert.equal(unread(some.stdout), undefined);
+});
+
+test('an unreadable given path does not stop the readable ones', { skip: unlockable }, (t) => {
+  const p = project(t, 'ok.css', 'no.css', 'locked/y.css');
+  p.lock('no.css');
+  p.lock('locked');
+  const { code, stdout, stderr } = p.run('locked', 'no.css', 'ok.css');
+  assert.equal(code, 0, stderr);
+  assert.deepEqual(candidates(stdout), ['ok.css']);
+  assert.deepEqual(unread(stdout), ['locked', 'no.css']);
+});
+
+test('a given path blocked by its parent folder is unread, not missing', { skip: unlockable }, (t) => {
+  const p = project(t, 'ok.css', 'shut/in.css');
+  p.lock('shut');
+  const { code, stdout, stderr } = p.run('shut/in.css', 'ok.css');
+  assert.equal(code, 0, stderr);
+  assert.doesNotMatch(stdout + stderr, /no such path/);
+  assert.deepEqual(unread(stdout), ['shut/in.css']);
+});
+
+test('a given path under a file does not exist', () => {
+  const { code, out } = scan('web/src/site.css/x', 'apple');
+  assert.equal(code, 2);
+  assert.match(out, /^no such path: web\/src\/site\.css\/x\n/);
+});
+
+test('nothing could be read: exit 2 with the unread paths, nothing on stdout', { skip: unlockable }, (t) => {
+  const p = project(t, 'a.css', 'locked/b.css', 'tokens/colors.css');
+  p.lock('a.css');
+  p.lock('locked');
+  const { code, stdout, stderr } = p.run('.');
+  assert.equal(code, 2, stderr);
+  assert.equal(stdout, '');
+  assert.match(stderr, /^Could not be read, so not checked: .*\nUsage: node scan\.mjs .*\n$/);
+  assert.deepEqual(unread(stderr), ['a.css', 'locked']);
+});
+
+test('what the scan skips anyway is not listed as unread', { skip: unlockable }, (t) => {
+  const p = project(t, 'ok.css', 'node_modules/x.css', 'lib.min.css', 'notes.md', 'legacy.css', 'tokens/colors.css');
+  for (const name of ['node_modules', 'lib.min.css', 'notes.md', 'legacy.css', 'tokens']) p.lock(name);
+  const { code, stdout, stderr } = p.run('--exclude', 'legacy', '.');
+  assert.equal(code, 0, stderr);
+  assert.equal(unread(stdout), undefined);
+  assert.deepEqual(tokens(stdout), ['tokens']);
+});
+
+test('the token notice cites only what was not scanned, in any order of the paths', () => {
+  for (const args of [['web', 'web/src/tokens'], ['web/src/tokens', 'web'], ['web', 'web/src/tokens/colors.css']]) {
+    assert.deepEqual(tokens(scan(...args).out), ['web/src/theme.ts'], args.join(' '));
+  }
+  assert.deepEqual(tokens(scan('web', 'web/src/tokens', '--exclude', 'colors').out), ['web/src/theme.ts']);
+});
+
+test('an unreadable token definition given as a path is unread, not a token notice', { skip: unlockable }, (t) => {
+  const p = project(t, 'app.css', 'theme.ts');
+  p.lock('theme.ts');
+  const { code, stdout, stderr } = p.run('.', 'theme.ts');
+  assert.equal(code, 0, stderr);
+  assert.deepEqual(unread(stdout), ['theme.ts']);
+  assert.equal(tokens(stdout), undefined);
+});
+
+const TOKEN_TREE = ['app.css', 'tokens/colors.css', 'tokens/dark.css', 'tokens/README.md', 'tokens/lib.min.css', 'tokens/legacy.css',
+  'tokens/node_modules/x.css', 'tokens/sub/more.css', 'tokens/sub/theme.ts', 'tokens/themes/a.css', 'tokens/themes/b.css'];
+
+test('a token folder scanned in part: the notice cites the definitions left in it', (t) => {
+  const p = project(t, ...TOKEN_TREE);
+  for (const paths of [['.', 'tokens/colors.css'], ['tokens/colors.css', '.']]) {
+    assert.deepEqual(tokens(p.run(...paths, '--exclude', 'legacy').stdout),
+      ['tokens/dark.css', 'tokens/sub/more.css', 'tokens/sub/theme.ts', 'tokens/themes'], paths.join(' '));
+  }
+  assert.deepEqual(tokens(p.run('.', 'tokens/themes/a.css', '--exclude', 'legacy').stdout),
+    ['tokens/colors.css', 'tokens/dark.css', 'tokens/sub/more.css', 'tokens/sub/theme.ts', 'tokens/themes/b.css']);
+});
+
+test('a token folder with a path given inside and nothing scanned stays cited', (t) => {
+  const p = project(t, 'app.css', 'tokens/colors.css', 'tokens/README.md');
+  assert.deepEqual(tokens(p.run('.', 'tokens/README.md').stdout), ['tokens']);
+  assert.deepEqual(tokens(p.run('.', 'tokens/colors.css', '--exclude', 'colors').stdout), ['tokens']);
+});
+
+test('a token folder or subfolder that cannot be listed stays in the token notice', { skip: unlockable }, (t) => {
+  const p = project(t, 'app.css', 'tokens/colors.css', 'tokens/sub/more.css');
+  p.lock('tokens/sub');
+  const part = p.run('.', 'tokens/colors.css');
+  assert.equal(part.code, 0, part.stderr);
+  assert.deepEqual(tokens(part.stdout), ['tokens/sub']);
+  assert.equal(unread(part.stdout), undefined);
+  p.lock('tokens', 0o111);
+  const whole = p.run('.', 'tokens/colors.css');
+  assert.equal(whole.code, 0, whole.stderr);
+  assert.deepEqual(candidates(whole.stdout), ['app.css', 'tokens/colors.css']);
+  assert.deepEqual(tokens(whole.stdout), ['tokens']);
+  assert.equal(unread(whole.stdout), undefined);
+});
+
+test('an option followed by another option has no value', () => {
+  for (const [option, next] of [['--token', '--card'], ['--card', '--exclude'], ['--exclude', '--token']]) {
+    const { code, out } = scan(option, next, 'Panel', 'apple');
+    assert.equal(code, 2, out);
+    assert.match(out, new RegExp(`^${option} needs a value\nUsage: `));
+  }
+});
+
+test('a value that starts with -- and is not an option is accepted', (t) => {
+  const p = project(t, 'card.css', 'card--large.css');
+  const excluded = p.run('--exclude', '--large', '.');
+  assert.equal(excluded.code, 0, excluded.stderr);
+  assert.deepEqual(candidates(excluded.stdout), ['card.css']);
+  const named = p.run('--token', '--brand', '.');
+  assert.equal(named.code, 0, named.stderr);
 });
 
 test('there are 18 tells, each complete, and the scanner uses only their labels', async () => {
