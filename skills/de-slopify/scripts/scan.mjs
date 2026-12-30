@@ -1,9 +1,10 @@
 // Read-only scan for the mechanical tells of references/tells.md. It nominates candidates; judging them is the audit.
 // Usage:  node scan.mjs [--token NAME]... [--card NAME]... [--exclude TEXT]... [path ...]     (default path: .)
 // Output: file:line  [tell]  snippet, then a count per tell. Literal values come as one line per file and tell.
-// Exit:   0 scanned, with or without candidates; 2 wrong usage or nothing to scan.
+//         The summary names the paths that could not be read and the token definitions that were not scanned.
+// Exit:   0 scanned, with or without candidates; 2 wrong usage, nothing to scan or nothing that could be read.
 import { lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
-import { basename, extname, join, relative, sep } from 'node:path';
+import { basename, extname, join, relative, resolve, sep } from 'node:path';
 import android from './rules/android.mjs';
 import apple from './rules/apple.mjs';
 import web from './rules/web.mjs';
@@ -27,7 +28,7 @@ for (let i = 2; i < process.argv.length; i++) {
   const list = options[arg.slice(2)];
   if (!list) usage(`unknown option: ${arg}`);
   const value = process.argv[++i];
-  if (!value) usage(`${arg} needs a value`);
+  if (!value || (value.startsWith('--') && Object.hasOwn(options, value.slice(2)))) usage(`${arg} needs a value`);
   list.push(value);
 }
 if (!paths.length) paths.push('.');
@@ -36,29 +37,43 @@ const here = realpathSync(process.cwd());
 const shown = (path) => (relative(here, path) || path).split(sep).join('/');
 const profileOf = (path) => Object.keys(PROFILES).find((p) => PROFILES[p].extensions.includes(extname(path).toLowerCase()));
 
+// All four hold absolute paths.
 const found = new Set();
+const unread = new Set();
+const given = new Set();
 const tokenPaths = new Set();
-function walk(path, explicit) {
+// The listing brings each entry's type, which still answers when the entry itself cannot be examined.
+const list = (folder) => readdirSync(folder, { withFileTypes: true });
+function walk(path, explicit, entry, into = found, failed = unread) {
   let stat;
-  try { if (explicit) path = realpathSync(path); stat = lstatSync(path); } catch {
-    if (explicit) usage(`no such path: ${path}`);
-    return;
+  try {
+    if (explicit) given.add(path = realpathSync(path));
+    stat = lstatSync(path);
+  } catch (error) {
+    if (explicit) {
+      if (error.code === 'ENOENT' || error.code === 'ENOTDIR') usage(`no such path: ${path}`);
+      path = resolve(path);
+    }
+    stat = entry;
   }
   if (options.exclude.some((x) => shown(path).includes(x))) return;
+  if (!stat) { failed.add(path); return; }
   if (stat.isDirectory()) {
     const name = basename(path);
     if (!explicit && (SKIP_DIR.test(name) || SKIP_CAMEL.test(name))) return;
-    if (!explicit && TOKEN_NAME.test(name)) { tokenPaths.add(shown(path)); return; }
-    for (const entry of readdirSync(path)) walk(join(path, entry), false);
+    if (!explicit && TOKEN_NAME.test(name)) { tokenPaths.add(path); return; }
+    let entries;
+    try { entries = list(path); } catch { failed.add(path); return; }
+    for (const child of entries) walk(join(path, child.name), false, child, into, failed);
   } else if (stat.isFile() && profileOf(path)) {
     if (!explicit && SKIP_FILE.test(path)) return;
-    if (!explicit && TOKEN_NAME.test(basename(path, extname(path)))) { tokenPaths.add(shown(path)); return; }
-    found.add(path);
+    if (!explicit && TOKEN_NAME.test(basename(path, extname(path)))) { tokenPaths.add(path); return; }
+    into.add(path);
   }
 }
 for (const p of paths) walk(p, true);
 const files = [...found].sort();
-if (!files.length) usage('no SwiftUI, Compose or web source found: use the generic profile');
+if (!files.length && !unread.size) usage('no SwiftUI, Compose or web source found: use the generic profile');
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const word = (names) => new RegExp(names.length ? `(?<![\\w-])(?:${names.map(escape).join('|')})(?![\\w-])` : '(?!)');
@@ -80,8 +95,9 @@ const perProfile = {};
 for (const file of files) {
   const name = profileOf(file);
   const profile = PROFILES[name];
+  let original;
+  try { original = readFileSync(file, 'utf8'); } catch { unread.add(file); continue; }
   perProfile[name] = (perProfile[name] ?? 0) + 1;
-  const original = readFileSync(file, 'utf8');
   // Comments become blanks, so line numbers hold. Strings are matched first and kept, but a template string may hold CSS.
   const blank = (s) => s.replace(/[^\n]/g, ' ');
   const source = original.replace(profile.comments, (m, comment) =>
@@ -132,9 +148,29 @@ for (const file of files) {
   }
 }
 
+const notRead = unread.size ? `Could not be read, so not checked: ${[...unread].map(shown).join(', ')}` : '';
+if (notRead && !Object.keys(perProfile).length) usage(notRead);
+
+// A token folder with something scanned or unread inside gives way to the definitions left in it, found by the
+// rules of a walk. The set grows while it is read, so a nested token folder gets the same treatment.
+// A given path keeps the letter case it was typed in, so both sides are compared by the names on disk.
+const real = (path) => { try { return realpathSync.native(path); } catch { return path; } };
+const seen = new Set([...found, ...unread].map(real));
+const asked = new Set([...given].map(real));
+for (const folder of tokenPaths) {
+  const inside = real(folder) + sep;
+  if (![...seen].some((path) => path.startsWith(inside))) continue;
+  let entries;
+  try { entries = list(folder); } catch { continue; }
+  tokenPaths.delete(folder);
+  for (const child of entries) walk(join(folder, child.name), false, child, tokenPaths, tokenPaths);
+}
+const unscanned = [...tokenPaths].filter((path) => !asked.has(real(path)) && !seen.has(real(path)));
+
 console.log('\n--- candidates by tell ---');
 const rows = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 console.log(rows.length ? rows.map(([tell, n]) => `${tell.padEnd(12)} ${n}`).join('\n') : 'none');
 console.log(`Scanned: ${Object.entries(perProfile).map(([p, n]) => `${p} ${n}`).join(', ')} file(s).`);
-if (tokenPaths.size) console.log(`Token definitions not scanned, read them for tells 7, 8, 13 and 14: ${[...tokenPaths].join(', ')}`);
+if (notRead) console.log(notRead);
+if (unscanned.length) console.log(`Token definitions not scanned, read them for tells 7, 8, 13 and 14: ${unscanned.map(shown).join(', ')}`);
 console.log('Candidates only: classify each one. Tells 10, 11, 15 and 18 are never listed here.');
